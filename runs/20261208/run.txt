@@ -1,0 +1,32 @@
+[18:59:09] lock held
+[18:59:09] mavlink-router 0048c64 (tree a8048fd), the source of work/build-qnx-x86_64; this repository 97ce037; steps: tests udp uart uart-cli
+[18:59:09] second serial port: QEMU -chardev socket,id=ser2,path=runs/20261208/ser2.sock,server=on,wait=off -device isa-serial,chardev=ser2
+[18:59:20] VM up at 192.168.122.144
+[18:59:20] target lock /tmp/mavlink-qnx.lock taken
+[18:59:21] copied libc++.so.2 from the SDP to /tmp/mq/lib
+[18:59:22] endpoints_test run 1: [  PASSED  ] 28 tests.  exit=0
+[18:59:22] endpoints_test run 2: [  PASSED  ] 28 tests.  exit=0
+[18:59:22] endpoints_test run 3: [  PASSED  ] 28 tests.  exit=0
+[18:59:23] eventloop_test run 1: [  PASSED  ] 5 tests.  exit=0
+[18:59:24] eventloop_test run 2: [  PASSED  ] 5 tests.  exit=0
+[18:59:25] eventloop_test run 3: [  PASSED  ] 5 tests.  exit=0
+[18:59:25] mainloop_test run 1: [  PASSED  ] 2 tests.  exit=0
+[18:59:25] mainloop_test run 2: [  PASSED  ] 2 tests.  exit=0
+[18:59:25] mainloop_test run 3: [  PASSED  ] 2 tests.  exit=0
+[18:59:27] router started for udp: mavlink-routerd -c /tmp/mq/router-udp.conf -v
+scenario-udp: FC sent 1020 over udp | FC got back sysid 250: 20, sysid 251: 14, sysid 252: 8 | A: 1020 FC frames, 0 gaps, sent 20 HB | B1: 281 FC frames, 0 gaps, sent 5 HB, connected after 0.126 s | B2: 460 FC frames, 0 gaps, sent 9 HB, connected after 0.971 s | C1: 255 FC frames, 0 gaps, sent 4 HB | C2: 254 FC frames, 0 gaps, sent 4 HB | bad CRC 0
+[18:59:50] router udp stopped, exit status 0
+[18:59:50] the second serial port is /dev/ser2
+[18:59:52] router started for uart-115200-flow-false: mavlink-routerd -c /tmp/mq/router-uart-115200-flow-false.conf -v
+scenario-uart-115200-flow-false: FC sent 1020 over unix | FC got back sysid 250: 20, sysid 251: 14, sysid 252: 8 | A: 1020 FC frames, 0 gaps, sent 20 HB | B1: 280 FC frames, 0 gaps, sent 5 HB, connected after 0.07 s | B2: 467 FC frames, 0 gaps, sent 9 HB, connected after 0.975 s | C1: 254 FC frames, 0 gaps, sent 4 HB | C2: 250 FC frames, 0 gaps, sent 4 HB | bad CRC 0
+[19:00:14] router uart-115200-flow-false stopped, exit status 0
+[19:00:16] router started for uart-57600-flow-true: mavlink-routerd -c /tmp/mq/router-uart-57600-flow-true.conf -v
+scenario-uart-57600-flow-true: FC sent 1020 over unix | FC got back sysid 250: 20, sysid 251: 14, sysid 252: 8 | A: 1020 FC frames, 0 gaps, sent 20 HB | B1: 281 FC frames, 0 gaps, sent 5 HB, connected after 0.09 s | B2: 468 FC frames, 0 gaps, sent 9 HB, connected after 0.968 s | C1: 255 FC frames, 0 gaps, sent 4 HB | C2: 246 FC frames, 0 gaps, sent 4 HB | bad CRC 0
+[19:00:39] router uart-57600-flow-true stopped, exit status 0
+[19:00:41] router started for uart-cli: mavlink-routerd -v -e 192.168.122.1:14550 /dev/ser2:115200
+[19:00:48] uart-cli: {"fc_sim": {"link": "unix", "sent": {"HEARTBEAT": 5, "ATTITUDE": 250}, "frames": 255, "received": {"250:HEARTBEAT": 5}, "bad_crc": 0}} {"ground": "A", "fc_frames": 255, "fc_seq_gaps": 0, "frames": {"1:HEARTBEAT": 5, "1:ATTITUDE": 250}, "seq_gaps": {"1": 0}, "bad_crc": 0, "unknown": 0, "heartbeats_sent": 6, "first_s": 0.508, "last_s": 5.488, "connected_s": null}
+[19:00:49] router uart-cli stopped, exit status 0
+[19:00:49] target lock released
+[19:00:49] stopping the VM
+[19:00:50] no QEMU running
+[19:00:50] lock released

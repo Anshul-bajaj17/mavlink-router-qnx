@@ -1,0 +1,20 @@
+Running main() from googletest-1.14.0/googletest/src/gtest_main.cc
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 5 tests from EventLoopTest
+[ RUN      ] EventLoopTest.AddModifyRemoveDescriptors
+[       OK ] EventLoopTest.AddModifyRemoveDescriptors (186 ms)
+[ RUN      ] EventLoopTest.TimeoutsFireInOrderAndNotEarly
+[       OK ] EventLoopTest.TimeoutsFireInOrderAndNotEarly (206 ms)
+[ RUN      ] EventLoopTest.ManyDescriptors
+[       OK ] EventLoopTest.ManyDescriptors (42 ms)
+[ RUN      ] EventLoopTest.SignalWithoutRestartDoesNotStopTheLoop
+[       OK ] EventLoopTest.SignalWithoutRestartDoesNotStopTheLoop (153 ms)
+[ RUN      ] EventLoopTest.TerminationSignalEndsAnIdleWait
+[       OK ] EventLoopTest.TerminationSignalEndsAnIdleWait (51 ms)
+[----------] 5 tests from EventLoopTest (639 ms total)
+
+[----------] Global test environment tear-down
+[==========] 5 tests from 1 test suite ran. (639 ms total)
+[  PASSED  ] 5 tests.
+exit=0

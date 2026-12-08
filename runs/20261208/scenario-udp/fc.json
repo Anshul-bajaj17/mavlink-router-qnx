@@ -1,0 +1,1 @@
+{"fc_sim": {"link": "udp", "sent": {"HEARTBEAT": 20, "ATTITUDE": 1000}, "frames": 1020, "received": {"250:HEARTBEAT": 20, "251:HEARTBEAT": 14, "252:HEARTBEAT": 8}, "bad_crc": 0}}

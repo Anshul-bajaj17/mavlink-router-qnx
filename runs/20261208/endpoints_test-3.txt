@@ -1,0 +1,81 @@
+Running main() from googletest-1.14.0/googletest/src/gtest_main.cc
+[==========] Running 28 tests from 6 test suites.
+[----------] Global test environment set-up.
+[----------] 16 tests from EndpointTest
+[ RUN      ] EndpointTest.HasSysId
+[       OK ] EndpointTest.HasSysId (0 ms)
+[ RUN      ] EndpointTest.HasSysCompId
+[       OK ] EndpointTest.HasSysCompId (0 ms)
+[ RUN      ] EndpointTest.AcceptMsg_EmptyKnownSystems
+[       OK ] EndpointTest.AcceptMsg_EmptyKnownSystems (0 ms)
+[ RUN      ] EndpointTest.AcceptMsg_WithKnownSystems
+[       OK ] EndpointTest.AcceptMsg_WithKnownSystems (0 ms)
+[ RUN      ] EndpointTest.AcceptMsg_OutMsgIdFilter
+[       OK ] EndpointTest.AcceptMsg_OutMsgIdFilter (0 ms)
+[ RUN      ] EndpointTest.BlockMsg_OutMsgIdFilter
+[       OK ] EndpointTest.BlockMsg_OutMsgIdFilter (0 ms)
+[ RUN      ] EndpointTest.AcceptMsg_OutCompFilter
+[       OK ] EndpointTest.AcceptMsg_OutCompFilter (0 ms)
+[ RUN      ] EndpointTest.BlockMsg_OutCompFilter
+[       OK ] EndpointTest.BlockMsg_OutCompFilter (0 ms)
+[ RUN      ] EndpointTest.AcceptMsg_OutSysFilter
+[       OK ] EndpointTest.AcceptMsg_OutSysFilter (0 ms)
+[ RUN      ] EndpointTest.BlockMsg_OutSysFilter
+[       OK ] EndpointTest.BlockMsg_OutSysFilter (0 ms)
+[ RUN      ] EndpointTest.AcceptMsg_InMsgIdFilter
+[       OK ] EndpointTest.AcceptMsg_InMsgIdFilter (0 ms)
+[ RUN      ] EndpointTest.BlockMsg_InMsgIdFilter
+[       OK ] EndpointTest.BlockMsg_InMsgIdFilter (0 ms)
+[ RUN      ] EndpointTest.AcceptMsg_InCompFilter
+[       OK ] EndpointTest.AcceptMsg_InCompFilter (0 ms)
+[ RUN      ] EndpointTest.BlockMsg_InCompFilter
+[       OK ] EndpointTest.BlockMsg_InCompFilter (0 ms)
+[ RUN      ] EndpointTest.AcceptMsg_InSysFilter
+[       OK ] EndpointTest.AcceptMsg_InSysFilter (0 ms)
+[ RUN      ] EndpointTest.BlockMsg_InSysFilter
+[       OK ] EndpointTest.BlockMsg_InSysFilter (0 ms)
+[----------] 16 tests from EndpointTest (2 ms total)
+
+[----------] 3 tests from UartEndpointTest
+[ RUN      ] UartEndpointTest.Init
+[       OK ] UartEndpointTest.Init (0 ms)
+[ RUN      ] UartEndpointTest.ConfigValidateBaud
+[       OK ] UartEndpointTest.ConfigValidateBaud (0 ms)
+[ RUN      ] UartEndpointTest.ConfigValidateDevice
+[       OK ] UartEndpointTest.ConfigValidateDevice (0 ms)
+[----------] 3 tests from UartEndpointTest (0 ms total)
+
+[----------] 3 tests from UdpEndpointTest
+[ RUN      ] UdpEndpointTest.Init
+[       OK ] UdpEndpointTest.Init (0 ms)
+[ RUN      ] UdpEndpointTest.ConfigValidateAddress
+[       OK ] UdpEndpointTest.ConfigValidateAddress (0 ms)
+[ RUN      ] UdpEndpointTest.ConfigValidateMode
+[       OK ] UdpEndpointTest.ConfigValidateMode (0 ms)
+[----------] 3 tests from UdpEndpointTest (0 ms total)
+
+[----------] 3 tests from TcpEndpointTest
+[ RUN      ] TcpEndpointTest.Init
+[       OK ] TcpEndpointTest.Init (0 ms)
+[ RUN      ] TcpEndpointTest.ConfigValidateAddress
+[       OK ] TcpEndpointTest.ConfigValidateAddress (0 ms)
+[ RUN      ] TcpEndpointTest.ConfigValidatePort
+[       OK ] TcpEndpointTest.ConfigValidatePort (0 ms)
+[----------] 3 tests from TcpEndpointTest (0 ms total)
+
+[----------] 1 test from LogEndpointTest
+[ RUN      ] LogEndpointTest.Init
+[       OK ] LogEndpointTest.Init (0 ms)
+[----------] 1 test from LogEndpointTest (0 ms total)
+
+[----------] 2 tests from UdpEndpointTest/UdpEndpointConfigPortTestFixture
+[ RUN      ] UdpEndpointTest/UdpEndpointConfigPortTestFixture.UdpPortRangeCheck/0
+[       OK ] UdpEndpointTest/UdpEndpointConfigPortTestFixture.UdpPortRangeCheck/0 (0 ms)
+[ RUN      ] UdpEndpointTest/UdpEndpointConfigPortTestFixture.UdpPortRangeCheck/1
+[       OK ] UdpEndpointTest/UdpEndpointConfigPortTestFixture.UdpPortRangeCheck/1 (0 ms)
+[----------] 2 tests from UdpEndpointTest/UdpEndpointConfigPortTestFixture (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 28 tests from 6 test suites ran. (3 ms total)
+[  PASSED  ] 28 tests.
+exit=0

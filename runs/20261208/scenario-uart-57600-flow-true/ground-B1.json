@@ -1,0 +1,1 @@
+{"ground": "B1", "fc_frames": 281, "fc_seq_gaps": 0, "frames": {"1:HEARTBEAT": 6, "1:ATTITUDE": 275, "250:HEARTBEAT": 5, "252:HEARTBEAT": 3}, "seq_gaps": {"1": 0, "250": 0, "252": 0}, "bad_crc": 0, "unknown": 0, "heartbeats_sent": 5, "first_s": 0.507, "last_s": 5.991, "connected_s": 0.09}

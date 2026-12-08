@@ -1,0 +1,1 @@
+{"fc_sim": {"link": "unix", "sent": {"HEARTBEAT": 5, "ATTITUDE": 250}, "frames": 255, "received": {"250:HEARTBEAT": 5}, "bad_crc": 0}}

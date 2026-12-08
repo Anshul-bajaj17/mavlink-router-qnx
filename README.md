@@ -19,6 +19,26 @@ UDP and TCP. This repository builds it for QNX SDP 8.0 (x86_64) with `qcc`:
 Upstream is referenced by URL and fetched at build time; this repository
 holds no copy of its source or history, only the patches.
 
+## Results
+
+From [`runs/20261208`](runs/20261208): this repository at `97ce037`, the
+router and tests as `build.sh` builds them, on a VM made as described below.
+
+| | |
+|---|---|
+| Router built for QNX x86_64 | `mavlink-routerd` |
+| Test programs built for QNX | `mainloop_test`, `endpoints_test`, `eventloop_test` (the last added by patch 0013) |
+| Tests run on QNX | each program three times |
+| Passed / failed on QNX | `mainloop_test` 2 / 0, `endpoints_test` 28 / 0, `eventloop_test` 5 / 0, in each of the three runs; none skipped or disabled |
+| Routing scenario, flight controller on UDP | every frame delivered, in order: ground A got all 1020 of the flight controller's frames, each with the sequence number after the previous one; grounds B and C, which disconnected and came back (the router reconnecting to B by itself, C connecting to the router again), got theirs with no gap while connected; the flight controller got every ground's heartbeat (20 from A, 14 from B, 8 from C) |
+| The same, flight controller on the serial port, 115200 baud, no flow control | the same: every frame delivered, in order, no gap; B and C reconnected |
+| The same, 57600 baud, hardware flow control | the same |
+| Serial port given on the command line | ground A got 255 of 255 frames, in order, no gap |
+
+On Linux, `./build.sh host` (`-Depoll=system` and `-Depoll=poll`, both with
+`--werror`) builds the patched source and the three test programs pass; that
+run is not recorded in `runs/`.
+
 ## What the patches change, and why
 
 The patches follow the layout upstream's maintainer asked for in review of
