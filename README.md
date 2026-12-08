@@ -174,8 +174,10 @@ against a router on the Linux host.
 
 - Only x86_64 has been built and run.
 - The serial port in these runs is the VM's emulated one, not a physical
-  UART. The runs check that the router, configured for that port, moves every
-  frame through it in both directions; they say nothing about a real wire.
+  UART. The runs check that the router, configured for that port, moves
+  every frame from the flight controller through it to the grounds and, in
+  the two serial routing scenarios, every ground's heartbeat back; they say
+  nothing about a real wire.
 
 No result here is a statement about QNX's own software. What was measured is
 this project's software, on QNX 8.0 under QEMU, on a Windows laptop under WSL

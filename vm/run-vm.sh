@@ -26,12 +26,14 @@
 #   -chardev socket,id=ser2,path=<run>/ser2.sock,server=on,wait=off -device isa-serial,chardev=ser2
 # through $VM_DIR/local/qemu-options; the simulated FC connects to that socket.
 set -u
+unset CDPATH   # cd must not search elsewhere or print the folder
 cd "$(dirname "$0")/.."
 TAG=${1:?usage: vm/run-vm.sh <tag> [tests] [udp] [uart] [uart-cli]}; shift
 STEPS=${*:-tests udp uart uart-cli}
 VM_DIR=${VM_DIR:-$HOME/qnx-vm}
 # the folder's real path, as vm/vm_disk.py and the QEMU process's working folder see it
-VM_DIR=$(cd "$VM_DIR" 2>/dev/null && pwd -P) || { echo "run-vm.sh: no VM folder ${VM_DIR}" >&2; exit 2; }
+d=$(cd -- "$VM_DIR" 2>/dev/null && pwd -P) || { echo "run-vm.sh: no VM folder $VM_DIR" >&2; exit 2; }
+VM_DIR=$d
 export VM_DIR   # for vm/vm_disk.py
 VM_LOCK=${VM_LOCK:-}
 VM_BACKUP=${VM_BACKUP:-0}
@@ -43,6 +45,7 @@ OUT=$PWD/runs/$TAG
 mkdir -p "$OUT"
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$OUT/run.txt"; }
 has() { case " $STEPS " in *" $1 "*) return 0 ;; esac; return 1; }
+[ -x "$BUILD/src/mavlink-routerd" ] || { log "STOP: no mavlink-routerd in ${BUILD#$PWD/}/src (run ./build.sh first)"; exit 7; }
 
 if pgrep -a qemu-system; then log "STOP: a QEMU is running"; exit 2; fi
 if [ -n "$VM_LOCK" ]; then
@@ -71,11 +74,16 @@ QOPT=$VM_DIR/local/qemu-options
 if has uart || has uart-cli; then
     rm -f "$SOCK"
     # the VM's own QEMU options are put back after the run (finish)
+    if [ -e "$OUT/qemu-options.saved" ] || [ -e "$OUT/qemu-options.none" ]; then
+        log "STOP: runs/$TAG holds the QEMU options of an unfinished run; put runs/$TAG/qemu-options.saved back first"
+        exit 2
+    fi
     if [ -e "$QOPT" ]; then cp -p "$QOPT" "$OUT/qemu-options.saved"; else : > "$OUT/qemu-options.none"; fi
     echo "-chardev socket,id=ser2,path=$SOCK,server=on,wait=off -device isa-serial,chardev=ser2" > "$VM_DIR/local/qemu-options"
     log "second serial port: QEMU $(sed "s#$PWD/##" "$VM_DIR/local/qemu-options")"
 fi
 finish() {
+    trap '' INT TERM   # a second Ctrl-C must not cut the clean-up short
     log "stopping the VM"
     (cd "$VM_DIR" && mkqnximage --stop >/dev/null 2>&1)
     for i in $(seq 1 20); do
@@ -99,9 +107,11 @@ finish() {
 }
 # from here on, any exit (an error, Ctrl-C) stops the VM and puts things back
 trap finish EXIT
-trap 'exit 130' INT TERM
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
-# the VM does not inherit the lock's descriptor (9), so the lock ends with this script
+# nothing started from here on inherits the lock's descriptor (9): the lock ends
+# with this script, even if something it started lives on
 ( cd "$VM_DIR" && exec script -q -f -c "mkqnximage --run --noprompt" "$OUT/console.txt" ) </dev/null >/dev/null 2>&1 9<&- &
 SSH=(ssh -i "$SSH_KEY" -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile="$OUT/known_hosts" -o ConnectTimeout=5 -o LogLevel=ERROR)
 SCP=(scp -q -i "$SSH_KEY" -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile="$OUT/known_hosts" -o LogLevel=ERROR)
@@ -136,7 +146,6 @@ t "mkdir -p /tmp/mq/lib"
 shopt -s nullglob
 progs=("$BUILD"/src/mavlink-routerd "$BUILD"/src/*_test)
 shopt -u nullglob
-[ -x "$BUILD/src/mavlink-routerd" ] || { log "STOP: no mavlink-routerd in $BUILD/src"; exit 7; }
 "${SCP[@]}" "${progs[@]}" root@"$IP":/tmp/mq/
 for lib in libregex.so.1 libc++.so.2 libsocket.so.4 libm.so.3 libgcc_s.so.1; do
     # one test per directory: ls of several paths fails when any one is missing
@@ -168,8 +177,8 @@ GIP=$(ip -4 -br addr show virbr0 | awk '{print $3}' | cut -d/ -f1)
 # The router's log is for local use: .gitignore keeps it out of the repository.
 start_router() {
     local name=$1; shift
-    "${SSH[@]}" -n root@"$IP" "cd /tmp/mq && LD_LIBRARY_PATH=/tmp/mq/lib ./mavlink-routerd $*; echo exit=\$?" 2>&1 \
-        | python3 -I -u tools/stamp.py > "$OUT/router-$name.log" &
+    "${SSH[@]}" -n root@"$IP" "cd /tmp/mq && LD_LIBRARY_PATH=/tmp/mq/lib ./mavlink-routerd $*; echo exit=\$?" 2>&1 9<&- \
+        | python3 -I -u tools/stamp.py > "$OUT/router-$name.log" 9<&- &
     RSSH=$!
     sleep 2
     log "router started for $name: mavlink-routerd $*"
@@ -190,7 +199,7 @@ stop_router() {
 }
 scenario() {
     local name=$1 fc=$2
-    tools/scenario.sh "$IP" "$OUT/scenario-$name" "$fc" > "$OUT/scenario-$name.txt" 2>&1
+    tools/scenario.sh "$IP" "$OUT/scenario-$name" "$fc" > "$OUT/scenario-$name.txt" 2>&1 9<&-
     python3 -I tools/summary.py "$OUT/scenario-$name" | tee -a "$OUT/run.txt"
 }
 
@@ -231,10 +240,10 @@ fi
 
 if has uart-cli; then
     start_router uart-cli -v -e "$GIP:14550" /dev/ser2:115200
-    python3 -I tools/ground.py --name A --sysid 250 --udp 0.0.0.0:14550 --seconds 7 > "$OUT/uart-cli-ground-A.json" &
+    python3 -I tools/ground.py --name A --sysid 250 --udp 0.0.0.0:14550 --seconds 7 > "$OUT/uart-cli-ground-A.json" 9<&- &
     gp=$!
     sleep 0.5
-    python3 -I tools/fc_sim.py --to "unix:$SOCK" --rate 50 --seconds 5 > "$OUT/uart-cli-fc.json"
+    python3 -I tools/fc_sim.py --to "unix:$SOCK" --rate 50 --seconds 5 > "$OUT/uart-cli-fc.json" 9<&-
     wait $gp
     log "uart-cli: $(cat "$OUT/uart-cli-fc.json") $(cat "$OUT/uart-cli-ground-A.json")"
     stop_router uart-cli
