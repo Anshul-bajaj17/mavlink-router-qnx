@@ -73,9 +73,19 @@ SOCK=$OUT/ser2.sock
 QOPT=$VM_DIR/local/qemu-options
 if has uart || has uart-cli; then
     rm -f "$SOCK"
-    # the VM's own QEMU options are put back after the run (finish)
-    if [ -e "$OUT/qemu-options.saved" ] || [ -e "$OUT/qemu-options.none" ]; then
-        log "STOP: runs/$TAG holds the QEMU options of an unfinished run; put runs/$TAG/qemu-options.saved back first"
+    # the VM's own QEMU options are put back after the run (finish). A run that
+    # ended before finish leaves its marker in its runs/<tag> and its serial-port
+    # line in $QOPT; neither may be saved as the VM's own options.
+    if [ -e "$OUT/qemu-options.saved" ]; then
+        log "STOP: runs/$TAG holds the VM's QEMU options from an unfinished run; first: mv runs/$TAG/qemu-options.saved $QOPT"
+        exit 2
+    elif [ -e "$OUT/qemu-options.none" ]; then
+        log "STOP: runs/$TAG holds the marker of an unfinished run (the VM had no QEMU options); first: rm $QOPT runs/$TAG/qemu-options.none"
+        exit 2
+    fi
+    if grep -qs -- 'id=ser2,path=.*/ser2\.sock' "$QOPT"; then
+        r=$(grep -o 'path=[^,]*' "$QOPT"); r=${r#path=}; r=${r%/ser2.sock}; r=${r#$PWD/}
+        log "STOP: $QOPT holds the serial-port line of an unfinished run, $r; first: mv $r/qemu-options.saved $QOPT, or, if $r has qemu-options.none instead, rm $QOPT $r/qemu-options.none"
         exit 2
     fi
     if [ -e "$QOPT" ]; then cp -p "$QOPT" "$OUT/qemu-options.saved"; else : > "$OUT/qemu-options.none"; fi
@@ -83,7 +93,7 @@ if has uart || has uart-cli; then
     log "second serial port: QEMU $(sed "s#$PWD/##" "$VM_DIR/local/qemu-options")"
 fi
 finish() {
-    trap '' INT TERM   # a second Ctrl-C must not cut the clean-up short
+    trap '' INT TERM HUP   # a second Ctrl-C or a closed terminal must not cut the clean-up short
     log "stopping the VM"
     (cd "$VM_DIR" && mkqnximage --stop >/dev/null 2>&1)
     for i in $(seq 1 20); do
@@ -109,9 +119,13 @@ finish() {
 trap finish EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+trap 'exit 129' HUP
 
-# nothing started from here on inherits the lock's descriptor (9): the lock ends
-# with this script, even if something it started lives on
+# what may outlive this script does not inherit the lock's descriptor (9): the
+# VM, the router's ssh session and its log stamper, the scenarios, and the
+# uart-cli flight controller and ground (9<&- on each). The commands it waits
+# for keep the descriptor while they run. A new command that could outlive the
+# script needs 9<&- too.
 ( cd "$VM_DIR" && exec script -q -f -c "mkqnximage --run --noprompt" "$OUT/console.txt" ) </dev/null >/dev/null 2>&1 9<&- &
 SSH=(ssh -i "$SSH_KEY" -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile="$OUT/known_hosts" -o ConnectTimeout=5 -o LogLevel=ERROR)
 SCP=(scp -q -i "$SSH_KEY" -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile="$OUT/known_hosts" -o LogLevel=ERROR)
