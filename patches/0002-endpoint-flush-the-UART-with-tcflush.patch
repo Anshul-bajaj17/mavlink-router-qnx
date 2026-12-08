@@ -1,0 +1,67 @@
+From e2f74a73a21473d06ea312fb782fe16530a020dd Mon Sep 17 00:00:00 2001
+From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 16:13:09 +0000
+Subject: [PATCH 02/13] endpoint: flush the UART with tcflush()
+
+ioctl(fd, TCFLSH, TCIOFLUSH) is the Linux request behind tcflush(),
+which is the POSIX call for the same thing. endpoint.cpp includes
+<asm/termbits.h> for termios2, which doesn't mix with <termios.h>, so
+add flush_uart() next to the other termios helpers in xtermios.cpp and
+call it from both places.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/common/xtermios.cpp | 5 +++++
+ src/common/xtermios.h   | 3 +++
+ src/endpoint.cpp        | 4 ++--
+ 3 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/src/common/xtermios.cpp b/src/common/xtermios.cpp
+index 824c4a6..eac2907 100644
+--- a/src/common/xtermios.cpp
++++ b/src/common/xtermios.cpp
+@@ -72,3 +72,8 @@ int reset_uart(int fd)
+ 
+     return 0;
+ }
++
++int flush_uart(int fd)
++{
++    return tcflush(fd, TCIOFLUSH);
++}
+diff --git a/src/common/xtermios.h b/src/common/xtermios.h
+index 0c10dc1..7a143af 100644
+--- a/src/common/xtermios.h
++++ b/src/common/xtermios.h
+@@ -22,3 +22,6 @@
+  * same time
+  */
+ int reset_uart(int fd);
++
++/* discard data received and not read, and data written and not sent */
++int flush_uart(int fd);
+diff --git a/src/endpoint.cpp b/src/endpoint.cpp
+index 444f52f..6faa2dc 100644
+--- a/src/endpoint.cpp
++++ b/src/endpoint.cpp
+@@ -823,7 +823,7 @@ int UartEndpoint::set_speed(speed_t baudrate)
+ 
+     log_info("UART [%d]%s: speed = %u", fd, _name.c_str(), baudrate);
+ 
+-    if (ioctl(fd, TCFLSH, TCIOFLUSH) == -1) {
++    if (flush_uart(fd) == -1) {
+         log_error("UART [%d]%s: Could not flush terminal (%m)", fd, _name.c_str());
+         return -1;
+     }
+@@ -936,7 +936,7 @@ bool UartEndpoint::open(const char *path)
+     }
+ 
+ set_latency_failed:
+-    if (ioctl(fd, TCFLSH, TCIOFLUSH) == -1) {
++    if (flush_uart(fd) == -1) {
+         log_error("Could not flush terminal on %s (%m)", path);
+         goto fail;
+     }
+-- 
+2.53.0
+

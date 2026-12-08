@@ -1,0 +1,99 @@
+From 35316f4928568ad1f4e42526753ef1f7d4e46dd3 Mon Sep 17 00:00:00 2001
+From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 18:10:30 +0000
+Subject: [PATCH 03/13] endpoint: ask for low latency only where TIOCGSERIAL is
+ defined
+
+UartEndpoint::open() asks the serial driver for ASYNC_LOW_LATENCY with the
+TIOCGSERIAL and TIOCSSERIAL requests of the Linux headers. Move the
+request into set_low_latency(), which makes it only where TIOCGSERIAL is
+defined, so that a build without these requests neither makes it nor logs
+a warning about it. On Linux nothing changes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/endpoint.cpp | 60 ++++++++++++++++++++++++++++--------------------
+ 1 file changed, 35 insertions(+), 25 deletions(-)
+
+diff --git a/src/endpoint.cpp b/src/endpoint.cpp
+index 6faa2dc..ba87de9 100644
+--- a/src/endpoint.cpp
++++ b/src/endpoint.cpp
+@@ -861,6 +861,40 @@ int UartEndpoint::set_flow_control(bool enabled)
+     return 0;
+ }
+ 
++/*
++ * Asks the serial driver for low latency, where the build has the
++ * TIOCGSERIAL request; elsewhere it does nothing.
++ */
++static void set_low_latency(int fd, const char *path)
++{
++#ifdef TIOCGSERIAL
++    // For Linux, set high speed polling at the chip
++    // level. Since this routine relies on a USB latency
++    // change at the chip level it may fail on certain
++    // chip sets if their driver does not support this
++    // configuration request
++    struct serial_struct serial_ctl;
++
++    int result = ioctl(fd, TIOCGSERIAL, &serial_ctl);
++    if (result < 0) {
++        log_warning("Error while trying to read serial port configuration on %s: %m", path);
++        return;
++    }
++
++    serial_ctl.flags |= ASYNC_LOW_LATENCY;
++
++    result = ioctl(fd, TIOCSSERIAL, &serial_ctl);
++    if (result < 0) {
++        if (errno != ENODEV && errno != ENOTTY) {
++            log_warning("Error while trying to write serial port latency on %s: %m", path);
++        }
++    }
++#else
++    (void)fd;
++    (void)path;
++#endif
++}
++
+ bool UartEndpoint::open(const char *path)
+ {
+     struct termios2 tc;
+@@ -910,32 +944,8 @@ bool UartEndpoint::open(const char *path)
+         goto fail;
+     }
+ 
+-    // For Linux, set high speed polling at the chip
+-    // level. Since this routine relies on a USB latency
+-    // change at the chip level it may fail on certain
+-    // chip sets if their driver does not support this
+-    // configuration request
+-
+-    {
+-        struct serial_struct serial_ctl;
+-
+-        int result = ioctl(fd, TIOCGSERIAL, &serial_ctl);
+-        if (result < 0) {
+-            log_warning("Error while trying to read serial port configuration on %s: %m", path);
+-            goto set_latency_failed;
+-        }
+-
+-        serial_ctl.flags |= ASYNC_LOW_LATENCY;
+-
+-        result = ioctl(fd, TIOCSSERIAL, &serial_ctl);
+-        if (result < 0) {
+-            if (errno != ENODEV && errno != ENOTTY) {
+-                log_warning("Error while trying to write serial port latency on %s: %m", path);
+-            }
+-        }
+-    }
++    set_low_latency(fd, path);
+ 
+-set_latency_failed:
+     if (flush_uart(fd) == -1) {
+         log_error("Could not flush terminal on %s (%m)", path);
+         goto fail;
+-- 
+2.53.0
+

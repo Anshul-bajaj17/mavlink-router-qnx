@@ -1,0 +1,64 @@
+From 0dff5cd9bd84b6b4c9da62864efbf4a3b69861c3 Mon Sep 17 00:00:00 2001
+From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 16:13:09 +0000
+Subject: [PATCH 01/13] xtermios: set the special characters by name
+
+reset_uart() copied an array of the Linux default control characters
+over c_cc, and a static_assert required c_cc to have exactly its 32
+entries. Set each character through its V* index instead, with the
+same values, and zero the others, so that the size and order of c_cc
+don't matter. On Linux the resulting c_cc is the same as before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/common/xtermios.cpp | 27 ++++++++++++++++++---------
+ 1 file changed, 18 insertions(+), 9 deletions(-)
+
+diff --git a/src/common/xtermios.cpp b/src/common/xtermios.cpp
+index 5bc6c5e..824c4a6 100644
+--- a/src/common/xtermios.cpp
++++ b/src/common/xtermios.cpp
+@@ -24,13 +24,6 @@
+ int reset_uart(int fd)
+ {
+     struct termios tc = {};
+-    /* See termios(3) */
+-    const cc_t default_cc[]
+-        = {03, 034, 0177, 025, 04, 0, 0, 0, 021, 023, 032, 0, 022, 017, 027, 026,
+-           0,  0,   0,    0,   0,  0, 0, 0, 0,   0,   0,   0, 0,   0,   0,   0};
+-
+-    static_assert(sizeof(default_cc) == sizeof(tc.c_cc),
+-                  "Unknown termios struct with different size");
+ 
+     if (tcgetattr(fd, &tc) < 0) {
+         return -1;
+@@ -48,8 +41,24 @@ int reset_uart(int fd)
+     tc.c_lflag |= ISIG | ICANON | IEXTEN | ECHO | ECHOE | ECHOK | ECHOCTL | ECHOKE;
+     tc.c_lflag &= ~(ECHONL | NOFLSH | XCASE | TOSTOP | ECHOPRT);
+ 
+-    /* special characters to their default values */
+-    memcpy(tc.c_cc, default_cc, sizeof(default_cc));
++    /*
++     * special characters to their default values (see termios(3)), set by
++     * name so that the size and order of c_cc don't matter; the others
++     * (VTIME, VMIN, VEOL, VEOL2, ...) are 0
++     */
++    memset(tc.c_cc, 0, sizeof(tc.c_cc));
++    tc.c_cc[VINTR] = 03;
++    tc.c_cc[VQUIT] = 034;
++    tc.c_cc[VERASE] = 0177;
++    tc.c_cc[VKILL] = 025;
++    tc.c_cc[VEOF] = 04;
++    tc.c_cc[VSTART] = 021;
++    tc.c_cc[VSTOP] = 023;
++    tc.c_cc[VSUSP] = 032;
++    tc.c_cc[VREPRINT] = 022;
++    tc.c_cc[VDISCARD] = 017;
++    tc.c_cc[VWERASE] = 027;
++    tc.c_cc[VLNEXT] = 026;
+ 
+     if (tcsetattr(fd, TCSANOW, &tc) < 0) {
+         return -1;
+-- 
+2.53.0
+

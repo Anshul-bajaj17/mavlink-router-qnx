@@ -1,0 +1,17 @@
+[General]
+TcpServerPort = 5760
+
+[UdpEndpoint fc]
+Mode = Server
+Address = 0.0.0.0
+Port = 14540
+
+[UdpEndpoint groundA]
+Mode = Normal
+Address = @GROUND_IP@
+Port = 14550
+
+[TcpEndpoint groundB]
+Address = @GROUND_IP@
+Port = 14560
+RetryTimeout = 1

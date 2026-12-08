@@ -1,0 +1,47 @@
+From b25b7384d167d9b838652e0a33080496b558fa59 Mon Sep 17 00:00:00 2001
+From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 16:13:09 +0000
+Subject: [PATCH 07/13] build: look for systemd only when building for Linux
+
+With systemdsystemunitdir=auto, the default, the build required
+systemd, to read the unit directory from it, on every system. Look for
+it only when the host system is Linux, where it is still required.
+Elsewhere 'auto' gives an empty directory and no unit file is
+installed; a directory given explicitly installs the unit as before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ meson.build       | 6 ++++--
+ meson_options.txt | 2 +-
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index 6b5d28d..0b9459a 100644
+--- a/meson.build
++++ b/meson.build
+@@ -30,8 +30,10 @@ dep_thread = dependency('threads')
+ # Optional dependencies
+ systemd_system_unit_dir = get_option('systemdsystemunitdir')
+ if systemd_system_unit_dir == 'auto'
+-		dep_systemd = dependency('systemd')
+-		systemd_system_unit_dir = dep_systemd.get_variable(pkgconfig: 'systemdsystemunitdir')
++		# systemd is looked for only when building for Linux; elsewhere 'auto'
++		# means no unit file (an empty install_dir installs nothing)
++		dep_systemd = dependency('systemd', required: host_machine.system() == 'linux')
++		systemd_system_unit_dir = dep_systemd.found() ? dep_systemd.get_variable(pkgconfig: 'systemdsystemunitdir') : ''
+ endif
+ 
+ dep_gtest = dependency('gtest', main : true, required : false, include_type : 'system')
+diff --git a/meson_options.txt b/meson_options.txt
+index 472dd0f..facbe41 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -1,4 +1,4 @@
+ option('systemdsystemunitdir',
+-       description: 'systemd unit directory',
++       description: 'systemd unit directory (auto: from systemd when building for Linux, none otherwise; empty: none)',
+        type: 'string',
+        value: 'auto')
+-- 
+2.53.0
+

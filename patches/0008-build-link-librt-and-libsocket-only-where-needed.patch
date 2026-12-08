@@ -1,0 +1,44 @@
+From f292558c70da8c202cb6d37041d9263e47bdfa34 Mon Sep 17 00:00:00 2001
+From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 16:13:10 +0000
+Subject: [PATCH 08/13] build: link librt and libsocket only where needed
+
+librt was required on every system. Require it only where the C
+library itself lacks the aio_* calls that LogEndpoint uses, and link
+libsocket where socket() is not in the C library.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ meson.build | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/meson.build b/meson.build
+index 0b9459a..f623c7b 100644
+--- a/meson.build
++++ b/meson.build
+@@ -24,7 +24,8 @@ cc = meson.get_compiler('c')
+ 
+ # Mandatory dependencies
+ dep_math = cxx.find_library('m')
+-dep_rt = cxx.find_library('rt')
++# librt is needed where the C library itself lacks the aio_* calls
++dep_rt = cxx.find_library('rt', required: not cxx.has_function('aio_fsync', prefix: '#include <aio.h>'))
+ dep_thread = dependency('threads')
+ 
+ # Optional dependencies
+@@ -118,6 +119,12 @@ config_h = configure_file(output : 'config.h', configuration : conf)
+ add_project_arguments('-include', 'config.h', language : 'cpp')
+ add_project_arguments('-include', 'config.h', language : 'c')
+ 
++# Link libsocket where the socket calls are not in the C library itself
++if not cxx.has_function('socket', prefix: '#include <sys/socket.h>')
++        dep_socket = cxx.find_library('socket')
++        add_project_link_arguments('-lsocket', language : ['c', 'cpp'])
++endif
++
+ # Git version tag
+ vcs_tagger = [project_source_root + '/tools/meson-vcs-tag.sh',
+               project_source_root]
+-- 
+2.53.0
+

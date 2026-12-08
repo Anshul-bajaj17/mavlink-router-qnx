@@ -1,0 +1,17 @@
+[General]
+TcpServerPort = 5760
+
+[UartEndpoint fc]
+Device = @UART_DEVICE@
+Baud = @UART_BAUD@
+FlowControl = @UART_FLOW@
+
+[UdpEndpoint groundA]
+Mode = Normal
+Address = @GROUND_IP@
+Port = 14550
+
+[TcpEndpoint groundB]
+Address = @GROUND_IP@
+Port = 14560
+RetryTimeout = 1

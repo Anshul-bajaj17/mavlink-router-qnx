@@ -1,0 +1,32 @@
+From 4bf7dfcf40fdac04f76b15603dfcb30188069d5e Mon Sep 17 00:00:00 2001
+From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 16:13:09 +0000
+Subject: [PATCH 05/13] mainloop: include the socket headers it uses
+
+mainloop.cpp calls socket(), bind() and setsockopt() and uses struct
+sockaddr_in6, but gets <sys/socket.h> and <netinet/in.h> only through
+other headers. Include them directly.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/mainloop.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/mainloop.cpp b/src/mainloop.cpp
+index 23456d0..093b336 100644
+--- a/src/mainloop.cpp
++++ b/src/mainloop.cpp
+@@ -18,8 +18,10 @@
+ #include "mainloop.h"
+ 
+ #include <assert.h>
++#include <netinet/in.h>
+ #include <signal.h>
+ #include <sys/epoll.h>
++#include <sys/socket.h>
+ #include <sys/timerfd.h>
+ #include <unistd.h>
+ 
+-- 
+2.53.0
+

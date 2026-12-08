@@ -1,0 +1,32 @@
+#!/bin/sh
+# Runs qcc or q++ for Meson, which drives its compilers as it drives gcc.
+# This wrapper:
+#  - answers "--version", and a link with "-Wl,--version", by running the
+#    GCC driver for the target (nto<arch>-gcc or nto<arch>-g++, on PATH once
+#    qnxsdp-env.sh is sourced);
+#  - passes Meson's dependency-file options "-MD -MQ <target> -MF <file>"
+#    on as "-Wp,-MD,<file> -Wp,-MQ,<target>";
+#  - passes everything else to qcc or q++ unchanged.
+# Usage: qcc-meson <qcc|q++> -Vgcc_nto<arch>[_cxx] [args...]
+drv=$1; target=$2; shift 2
+v=${target#-Vgcc_}; v=${v%_cxx}
+case $drv in q++) gcc="$v-g++" ;; *) gcc="$v-gcc" ;; esac
+case " $* " in
+    " --version ") exec "$gcc" --version ;;
+    *" -Wl,--version "*) exec "$gcc" "$@" ;;
+esac
+n=$#; md=; mq=; mf=
+while [ "$n" -gt 0 ]; do
+    a=$1; shift; n=$((n - 1))
+    case $a in
+        -MD) md=1 ;;
+        -MQ|-MT) mq=$1; shift; n=$((n - 1)) ;;
+        -MF) mf=$1; shift; n=$((n - 1)) ;;
+        *) set -- "$@" "$a" ;;
+    esac
+done
+if [ -n "$md" ] && [ -n "$mf" ]; then
+    set -- "$@" "-Wp,-MD,$mf"
+    [ -n "$mq" ] && set -- "$@" "-Wp,-MQ,$mq"
+fi
+exec "$drv" "$target" "$@"

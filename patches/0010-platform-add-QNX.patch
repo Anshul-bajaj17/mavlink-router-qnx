@@ -1,0 +1,243 @@
+From c86e1e54dcd92cdc5cc733c34a08c0aa16ca65ac Mon Sep 17 00:00:00 2001
+From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 16:13:10 +0000
+Subject: [PATCH 10/13] platform: add QNX
+
+src/platform/qnx/ provides the Linux names the code uses, mapped onto
+the QNX headers:
+
+- missing.h: program_invocation_short_name (as __progname), bzero(),
+  strchrnul(), FASYNC and ECHOPRT (0), IPV6_ADD_MEMBERSHIP (as
+  IPV6_JOIN_GROUP);
+- asm/termbits.h: struct termios2, TCGETS2 and TCSETS2 as struct
+  termios, TCGETS and TCSETS, BOTHER and CBAUD as 0, and CRTSCTS as
+  IHFLOW | OHFLOW, so that the existing termios2 code sets the speed
+  and the flow control;
+- asm/ioctls.h and endian.h: the QNX headers with those declarations;
+- linux/serial.h: empty, for the include in src/endpoint.cpp. It leaves
+  TIOCGSERIAL undefined, so UartEndpoint::open() does not ask the serial
+  port for low latency.
+
+The QNX build uses the poll() implementation of epoll and timerfd
+added in the next commit. The table in src/platform/README.md lists
+each header.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/platform/README.md          | 14 +++++++++
+ src/platform/qnx/asm/ioctls.h   | 20 +++++++++++++
+ src/platform/qnx/asm/termbits.h | 35 ++++++++++++++++++++++
+ src/platform/qnx/endian.h       | 20 +++++++++++++
+ src/platform/qnx/linux/serial.h | 22 ++++++++++++++
+ src/platform/qnx/missing.h      | 52 +++++++++++++++++++++++++++++++++
+ 6 files changed, 163 insertions(+)
+ create mode 100644 src/platform/qnx/asm/ioctls.h
+ create mode 100644 src/platform/qnx/asm/termbits.h
+ create mode 100644 src/platform/qnx/endian.h
+ create mode 100644 src/platform/qnx/linux/serial.h
+ create mode 100644 src/platform/qnx/missing.h
+
+diff --git a/src/platform/README.md b/src/platform/README.md
+index 43ca9aa..4071487 100644
+--- a/src/platform/README.md
++++ b/src/platform/README.md
+@@ -12,3 +12,17 @@ after Meson's `host_machine.system()`, and `meson.build` uses it like this:
+   the system's do not.
+ 
+ The idea follows kmod's `shared/missing.h`.
++
++## qnx
++
++For QNX SDP 8.0 (`host_machine.system()` is `qnx`):
++
++| File | For | What it does |
++|---|---|---|
++| `missing.h` | `program_invocation_short_name`, `bzero()`, `strchrnul()`, `FASYNC`, `IPV6_ADD_MEMBERSHIP`, `ECHOPRT` | defines them: the short name is `__progname`; `bzero()` and `strchrnul()` are small inline functions; `FASYNC` and `ECHOPRT` are 0; `IPV6_ADD_MEMBERSHIP` is `IPV6_JOIN_GROUP` |
++| `asm/termbits.h` | `struct termios2`, `TCGETS2`, `TCSETS2`, `BOTHER`, `CBAUD`, `CRTSCTS` | maps them to `struct termios`, `TCGETS`, `TCSETS`, 0, 0 and `IHFLOW \| OHFLOW` |
++| `asm/ioctls.h` | `src/common/util.h` | includes `sys/ioctl.h` |
++| `linux/serial.h` | the include in `src/endpoint.cpp` | nothing: `TIOCGSERIAL` stays undefined, so `UartEndpoint::open()` does not ask the serial port for low latency |
++| `endian.h` | `htobe64()` in `src/tlog.cpp` | includes `net/netbyte.h` |
++
++QNX builds also use the poll() implementation of epoll and timerfd below.
+diff --git a/src/platform/qnx/asm/ioctls.h b/src/platform/qnx/asm/ioctls.h
+new file mode 100644
+index 0000000..e16c86b
+--- /dev/null
++++ b/src/platform/qnx/asm/ioctls.h
+@@ -0,0 +1,20 @@
++/*
++ * This file is part of the MAVLink Router project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++/* QNX builds: the ioctl requests src/common/util.h expects come from sys/ioctl.h */
++#pragma once
++
++#include <sys/ioctl.h>
+diff --git a/src/platform/qnx/asm/termbits.h b/src/platform/qnx/asm/termbits.h
+new file mode 100644
+index 0000000..6347140
+--- /dev/null
++++ b/src/platform/qnx/asm/termbits.h
+@@ -0,0 +1,35 @@
++/*
++ * This file is part of the MAVLink Router project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++/*
++ * QNX builds: the Linux UART code in src/endpoint.cpp uses struct termios2,
++ * the TCGETS2/TCSETS2 requests, and BOTHER to put the baud rate in c_ispeed
++ * and c_ospeed. Here these names map to struct termios and TCGETS/TCSETS;
++ * set_speed() writes the baud rate into c_ispeed and c_ospeed as on Linux,
++ * and BOTHER and CBAUD are 0. Hardware flow control (CRTSCTS) sets IHFLOW
++ * and OHFLOW.
++ */
++#pragma once
++
++#include <sys/ioctl.h>
++#include <termios.h>
++
++#define termios2 termios
++#define TCGETS2  TCGETS
++#define TCSETS2  TCSETS
++#define BOTHER   0
++#define CBAUD    0
++#define CRTSCTS  (IHFLOW | OHFLOW)
+diff --git a/src/platform/qnx/endian.h b/src/platform/qnx/endian.h
+new file mode 100644
+index 0000000..c361dea
+--- /dev/null
++++ b/src/platform/qnx/endian.h
+@@ -0,0 +1,20 @@
++/*
++ * This file is part of the MAVLink Router project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++/* QNX builds: htobe64() and the other byte-order helpers, for src/tlog.cpp */
++#pragma once
++
++#include <net/netbyte.h>
+diff --git a/src/platform/qnx/linux/serial.h b/src/platform/qnx/linux/serial.h
+new file mode 100644
+index 0000000..6ef3048
+--- /dev/null
++++ b/src/platform/qnx/linux/serial.h
+@@ -0,0 +1,22 @@
++/*
++ * This file is part of the MAVLink Router project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++/*
++ * QNX builds: src/endpoint.cpp includes this header for the serial
++ * low-latency request, which it makes only where TIOCGSERIAL is defined.
++ * The QNX build leaves TIOCGSERIAL undefined, so the request is not made.
++ */
++#pragma once
+diff --git a/src/platform/qnx/missing.h b/src/platform/qnx/missing.h
+new file mode 100644
+index 0000000..d835b8a
+--- /dev/null
++++ b/src/platform/qnx/missing.h
+@@ -0,0 +1,52 @@
++/*
++ * This file is part of the MAVLink Router project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++/*
++ * QNX builds: names the Linux code paths use, defined here in terms of what
++ * the QNX headers declare. Included in every file after config.h.
++ */
++#pragma once
++
++#include <stddef.h>
++#include <string.h>
++
++/* src/main.cpp prints the program's short name in its help text */
++extern char *__progname;
++#define program_invocation_short_name __progname
++
++/* zero a buffer, as BSD and glibc do */
++static inline void bzero(void *s, size_t n)
++{
++    memset(s, 0, n);
++}
++
++/* like strchr(), but returns the end of the string when c is not found */
++static inline char *strchrnul(const char *s, int c)
++{
++    while (*s != '\0' && *s != (char)c) {
++        s++;
++    }
++    return (char *)s;
++}
++
++/* sockets are set non-blocking only: no signal-driven I/O */
++#define FASYNC 0
++
++/* the IPv6 multicast join, under its RFC 3493 name */
++#define IPV6_ADD_MEMBERSHIP IPV6_JOIN_GROUP
++
++/* src/common/xtermios.cpp clears it in c_lflag; 0 clears nothing */
++#define ECHOPRT 0
+-- 
+2.53.0
+

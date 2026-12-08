@@ -1,0 +1,12 @@
+work/
+__pycache__/
+# what vm/run-vm.sh and tools/host-scenario.sh write for local use only: the
+# VM's console, ssh's known_hosts, the serial port's socket, the saved QEMU
+# options, the router's own log, and ground A's frame arrival times
+runs/*/console.txt
+runs/*/known_hosts
+runs/*/ser2.sock
+runs/*/qemu-options.*
+runs/**/router*.log
+runs/**/arrivals-*.txt
+vm/vm-backup-manifest.txt

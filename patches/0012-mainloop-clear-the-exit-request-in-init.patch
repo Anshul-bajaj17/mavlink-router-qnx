@@ -1,0 +1,32 @@
+From 0ed5a57cdec9c71c47d45255b1e5a35a4a4fcdc0 Mon Sep 17 00:00:00 2001
+From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 16:13:10 +0000
+Subject: [PATCH 12/13] mainloop: clear the exit request in init()
+
+should_exit is static and stays set once a loop has ended through
+request_exit() or a signal, so in the same process the loop() of a
+Mainloop made with init() after teardown() returned at once, without
+waiting. Clear it in init().
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/mainloop.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/mainloop.cpp b/src/mainloop.cpp
+index c279e16..aa77b14 100644
+--- a/src/mainloop.cpp
++++ b/src/mainloop.cpp
+@@ -62,6 +62,9 @@ Mainloop &Mainloop::init()
+     assert(_initialized == false);
+ 
+     _initialized = true;
++    // a new loop starts with no exit requested, also after an earlier loop in
++    // the same process (as in the tests)
++    should_exit.store(false, std::memory_order_relaxed);
+ 
+     return _instance;
+ }
+-- 
+2.53.0
+
