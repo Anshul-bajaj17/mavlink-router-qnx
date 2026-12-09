@@ -1,4 +1,4 @@
-# Files for the codelab "Port a Linux Event Loop to QNX: epoll and timerfd on poll()"
+# Files for the codelab "Bring epoll and timerfd Code to QNX with a poll() Backend"
 
 These are the files of a codelab written for
 [qnx/codelabs](https://github.com/qnx/codelabs). It takes
