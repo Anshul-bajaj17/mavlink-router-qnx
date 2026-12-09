@@ -1,5 +1,7 @@
 # mavlink-router for QNX
 
+**Demo video:** <https://youtu.be/t6aPhiGOv4s>
+
 [mavlink-router](https://github.com/mavlink-router/mavlink-router) routes
 MAVLink between a flight controller and ground endpoints over serial ports,
 UDP and TCP. This repository builds it for QNX SDP 8.0 (x86_64) with `qcc`:
