@@ -19,6 +19,12 @@ UDP and TCP. This repository builds it for QNX SDP 8.0 (x86_64) with `qcc`:
 Upstream is referenced by URL and fetched at build time; this repository
 holds no copy of its source or history, only the patches.
 
+The patches are offered upstream in
+[mavlink-router/mavlink-router#510](https://github.com/mavlink-router/mavlink-router/pull/510),
+and a recipe that builds mavlink-router for QNX with the QNX ports'
+build files in
+[qnx-ports/build-files#364](https://github.com/qnx-ports/build-files/pull/364).
+
 ## Results
 
 From [`runs/20261208`](runs/20261208): this repository at `97ce037`, the
