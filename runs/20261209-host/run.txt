@@ -1,0 +1,22 @@
+build machine: x86_64 Linux, Ubuntu 24.04.5 LTS under WSL 2, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+this repository 194b189; mavlink-router 5e38c7a with patches/ (tree 2672a3e), built by ./build.sh host
+epoll and timerfd: system (work/build-host-system)
+system mainloop_test run 1: [  PASSED  ] 2 tests.  exit=0
+system mainloop_test run 2: [  PASSED  ] 2 tests.  exit=0
+system mainloop_test run 3: [  PASSED  ] 2 tests.  exit=0
+system endpoints_test run 1: [  PASSED  ] 28 tests.  exit=0
+system endpoints_test run 2: [  PASSED  ] 28 tests.  exit=0
+system endpoints_test run 3: [  PASSED  ] 28 tests.  exit=0
+system eventloop_test run 1: [  PASSED  ] 5 tests.  exit=0
+system eventloop_test run 2: [  PASSED  ] 5 tests.  exit=0
+system eventloop_test run 3: [  PASSED  ] 5 tests.  exit=0
+epoll and timerfd: poll (work/build-host-poll)
+poll mainloop_test run 1: [  PASSED  ] 2 tests.  exit=0
+poll mainloop_test run 2: [  PASSED  ] 2 tests.  exit=0
+poll mainloop_test run 3: [  PASSED  ] 2 tests.  exit=0
+poll endpoints_test run 1: [  PASSED  ] 28 tests.  exit=0
+poll endpoints_test run 2: [  PASSED  ] 28 tests.  exit=0
+poll endpoints_test run 3: [  PASSED  ] 28 tests.  exit=0
+poll eventloop_test run 1: [  PASSED  ] 5 tests.  exit=0
+poll eventloop_test run 2: [  PASSED  ] 5 tests.  exit=0
+poll eventloop_test run 3: [  PASSED  ] 5 tests.  exit=0

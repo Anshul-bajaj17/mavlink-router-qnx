@@ -36,8 +36,9 @@ router and tests as `build.sh` builds them, on a VM made as described below.
 | Serial port given on the command line | ground A got 255 of 255 frames, in order, no gap |
 
 On Linux, `./build.sh host` (`-Depoll=system` and `-Depoll=poll`, both with
-`--werror`) builds the patched source and the three test programs pass; that
-run is not recorded in `runs/`.
+`--werror`) builds the patched source, and the three test programs pass with
+each backend, three runs each: [`runs/20261209-host`](runs/20261209-host),
+from this repository at `194b189`.
 
 ## What the patches change, and why
 
