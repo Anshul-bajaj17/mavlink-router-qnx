@@ -1,0 +1,14 @@
+--- a/platform/poll/epoll_timerfd.c
++++ b/platform/poll/epoll_timerfd.c
+@@ -385,8 +385,10 @@
+         if (r < 0) {
+             int e = errno;
+             free(p);
++            if (e == EINTR)
++                continue; /* interrupted: wait again */
+             errno = e;
+-            return -1; /* EINTR too: what a signal means is the caller's to decide */
++            return -1;
+         }
+ 
+         /* At most maxevents, starting where the last call stopped, so that
