@@ -1,4 +1,4 @@
-From a85d63f279f7d88a3c56cd86ff0e928927ba0bf6 Mon Sep 17 00:00:00 2001
+From 744d57648f057a91718d46ca1e7c05bf33cb6f27 Mon Sep 17 00:00:00 2001
 From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 16:13:09 +0000
 Subject: [PATCH 04/13] log: expand %m in the logger
@@ -90,5 +90,5 @@ index cf7b92f..e5217ce 100644
      case Backend::STDERR:
          logv_to_fd(_target_fd, level, format, ap);
 -- 
-2.53.0
+2.43.0
 

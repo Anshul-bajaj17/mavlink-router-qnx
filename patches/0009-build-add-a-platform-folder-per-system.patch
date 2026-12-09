@@ -1,4 +1,4 @@
-From b3ae20d1cee31cd627d66271fdefa500d4f699ab Mon Sep 17 00:00:00 2001
+From 4f1230a0719b30c256042c106c94b28b997a1687 Mon Sep 17 00:00:00 2001
 From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 16:13:10 +0000
 Subject: [PATCH 09/13] build: add a platform folder per system
@@ -21,7 +21,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 src/platform/README.md
 
 diff --git a/meson.build b/meson.build
-index f623c7b..320e029 100644
+index e9aeac3..e92fb39 100644
 --- a/meson.build
 +++ b/meson.build
 @@ -125,6 +125,21 @@ if not cxx.has_function('socket', prefix: '#include <sys/socket.h>')
@@ -67,5 +67,5 @@ index 0000000..43ca9aa
 +
 +The idea follows kmod's `shared/missing.h`.
 -- 
-2.53.0
+2.43.0
 

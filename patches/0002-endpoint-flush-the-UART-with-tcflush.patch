@@ -1,4 +1,4 @@
-From e2f74a73a21473d06ea312fb782fe16530a020dd Mon Sep 17 00:00:00 2001
+From 9d46105ea9f35fdfbaee64f64f60487e1cd43c90 Mon Sep 17 00:00:00 2001
 From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 16:13:09 +0000
 Subject: [PATCH 02/13] endpoint: flush the UART with tcflush()
@@ -63,5 +63,5 @@ index 444f52f..6faa2dc 100644
          goto fail;
      }
 -- 
-2.53.0
+2.43.0
 

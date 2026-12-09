@@ -1,13 +1,13 @@
-From 8d5f20ad3901e1de9254d0af058231a1d6d42c81 Mon Sep 17 00:00:00 2001
+From e7e4f15a817beaca561d1aca8bc9f874f9b3012a Mon Sep 17 00:00:00 2001
 From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 16:13:10 +0000
 Subject: [PATCH 13/13] tests: add event loop tests
 
 eventloop_test runs Mainloop itself, with socket pairs as descriptors:
 
-- descriptors added, modified (EPOLLOUT asked for, then dropped by the
-  loop after one call) and removed while the loop runs, and unknown
-  ones refused;
+- descriptors in the loop, one modified while it runs (EPOLLOUT asked
+  for, then dropped by the loop after one call) and another removed,
+  and unknown ones refused;
 - one-shot timeouts firing in order and not early, a periodic one
   disarmed with mod_timeout(t, 0), and one deleted by another before
   it is due;
@@ -16,9 +16,10 @@ eventloop_test runs Mainloop itself, with socket pairs as descriptors:
   after which the loop goes on;
 - SIGTERM ending an idle wait.
 
-Tests end when what they wait for has happened, with a fallback
-timeout, and each arms alarm(30) so that a loop that stops hearing
-its descriptors ends the program instead of hanging the test run.
+Tests that wait for an event end when it has happened, with a
+fallback timeout, and each test arms alarm(30) so that a loop that
+stops hearing its descriptors ends the program instead of hanging the
+test run.
 They pass with -Depoll=system and with -Depoll=poll.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -30,7 +31,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/src/eventloop_test.cpp b/src/eventloop_test.cpp
 new file mode 100644
-index 0000000..15e9109
+index 0000000..c5b1296
 --- /dev/null
 +++ b/src/eventloop_test.cpp
 @@ -0,0 +1,407 @@
@@ -51,10 +52,10 @@ index 0000000..15e9109
 + */
 +
 +/*
-+ * Tests of the event loop itself (Mainloop): descriptors added, modified and
-+ * removed while it runs, timeouts, many descriptors at once, and signals
-+ * arriving while it waits. They run against whichever epoll and timerfd the
-+ * build uses (-Depoll=system or -Depoll=poll).
++ * Tests of the event loop itself (Mainloop): descriptors in the loop, one
++ * modified and one removed while it runs, timeouts, many descriptors at once,
++ * and signals arriving while it waits. They run against whichever epoll and
++ * timerfd the build uses (-Depoll=system or -Depoll=poll).
 + */
 +
 +#include <errno.h>
@@ -480,5 +481,5 @@ index f6c5159..cca2849 100644
            [
              'autolog.cpp',
 -- 
-2.53.0
+2.43.0
 

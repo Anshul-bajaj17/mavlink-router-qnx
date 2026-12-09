@@ -1,4 +1,4 @@
-From b25b7384d167d9b838652e0a33080496b558fa59 Mon Sep 17 00:00:00 2001
+From 9203c9a011a7b861e54e744d1f6c9730969dd00c Mon Sep 17 00:00:00 2001
 From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 16:13:09 +0000
 Subject: [PATCH 07/13] build: look for systemd only when building for Linux
@@ -16,7 +16,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  2 files changed, 5 insertions(+), 3 deletions(-)
 
 diff --git a/meson.build b/meson.build
-index 6b5d28d..0b9459a 100644
+index 6b5d28d..4ccc7cb 100644
 --- a/meson.build
 +++ b/meson.build
 @@ -30,8 +30,10 @@ dep_thread = dependency('threads')
@@ -27,7 +27,7 @@ index 6b5d28d..0b9459a 100644
 -		systemd_system_unit_dir = dep_systemd.get_variable(pkgconfig: 'systemdsystemunitdir')
 +		# systemd is looked for only when building for Linux; elsewhere 'auto'
 +		# means no unit file (an empty install_dir installs nothing)
-+		dep_systemd = dependency('systemd', required: host_machine.system() == 'linux')
++		dep_systemd = host_machine.system() == 'linux' ? dependency('systemd') : dependency('', required: false)
 +		systemd_system_unit_dir = dep_systemd.found() ? dep_systemd.get_variable(pkgconfig: 'systemdsystemunitdir') : ''
  endif
  
@@ -43,5 +43,5 @@ index 472dd0f..facbe41 100644
         type: 'string',
         value: 'auto')
 -- 
-2.53.0
+2.43.0
 

@@ -1,4 +1,4 @@
-From f292558c70da8c202cb6d37041d9263e47bdfa34 Mon Sep 17 00:00:00 2001
+From d24e7fefd0a85986fa23377bb981758830f3f829 Mon Sep 17 00:00:00 2001
 From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 16:13:10 +0000
 Subject: [PATCH 08/13] build: link librt and libsocket only where needed
@@ -13,7 +13,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 8 insertions(+), 1 deletion(-)
 
 diff --git a/meson.build b/meson.build
-index 0b9459a..f623c7b 100644
+index 4ccc7cb..e9aeac3 100644
 --- a/meson.build
 +++ b/meson.build
 @@ -24,7 +24,8 @@ cc = meson.get_compiler('c')
@@ -40,5 +40,5 @@ index 0b9459a..f623c7b 100644
  vcs_tagger = [project_source_root + '/tools/meson-vcs-tag.sh',
                project_source_root]
 -- 
-2.53.0
+2.43.0
 

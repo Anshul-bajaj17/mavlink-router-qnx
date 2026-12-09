@@ -1,4 +1,4 @@
-From 8f3426e9225c5e6762d2da87d48fb7148c12828e Mon Sep 17 00:00:00 2001
+From 9c5edb7e92ac242b73713f60b132cf2bcff4ddd1 Mon Sep 17 00:00:00 2001
 From: Anshul <148263124+Anshul-bajaj17@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 16:13:09 +0000
 Subject: [PATCH 06/13] mainloop: let IPv4 clients reach the TCP server
@@ -31,5 +31,5 @@ index 093b336..c279e16 100644
      sockaddr.sin6_port = htons(tcp_port);
      sockaddr.sin6_addr = in6addr_any;
 -- 
-2.53.0
+2.43.0
 
