@@ -1,6 +1,6 @@
 # mavlink-router for QNX
 
-**Demo video:** <https://youtu.be/t6aPhiGOv4s>
+**Demo video:** <https://youtu.be/2EOsoxmIFdk>
 
 [mavlink-router](https://github.com/mavlink-router/mavlink-router) routes
 MAVLink between a flight controller and ground endpoints over serial ports,
