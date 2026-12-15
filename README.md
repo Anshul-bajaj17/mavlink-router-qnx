@@ -14,6 +14,17 @@ UDP and TCP. This repository builds it for QNX SDP 8.0 (x86_64) with `qcc`:
   applies the patches and builds the router and its test programs;
 - [`tools/`](tools): a simulated flight controller and simulated ground
   endpoints;
+- [`tools/live.py`](tools/live.py): the live demo in the video, as run in
+  it: a simulated flight controller and three simulated grounds on one
+  screen (the router's address in `ROUTER`, the flight controller's link in
+  `FC`);
+- [`tools/demo.conf`](tools/demo.conf): the router's configuration in the
+  video, with the flight controller on the VM's serial port `/dev/ser2`;
+- [`qnx-ports-recipe/`](qnx-ports-recipe): a copy of the recipe in
+  [qnx-ports/build-files#364](https://github.com/qnx-ports/build-files/pull/364)
+  at `f587d5a` (its steps expect it at `ports/mavlink-router` in a clone of
+  build-files), with its GitHub workflow stored as the plain file
+  `github/workflows/mavlink-router.yml`;
 - [`vm/`](vm): the script that runs the tests and the routing scenarios on a
   QNX VM;
 - [`runs/`](runs): what those runs printed.
