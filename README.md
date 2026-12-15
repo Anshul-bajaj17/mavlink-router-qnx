@@ -192,7 +192,8 @@ against a router on the Linux host.
 
 ## Limits
 
-- Only x86_64 has been built and run.
+- Only x86_64 has been run. The recipe also builds for aarch64le, but nothing
+  has been run there.
 - The serial port in these runs is the VM's emulated one, not a physical
   UART. The runs check that the router, configured for that port, moves
   every frame from the flight controller through it to the grounds and, in
